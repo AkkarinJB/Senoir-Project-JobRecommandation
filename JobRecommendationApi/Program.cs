@@ -75,11 +75,12 @@ builder.Services.AddAuthentication( x =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
+
     app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "Job Recommendation API V1");
+    });
 
 app.UseHttpsRedirection();
 app.UseCors("AllowFrontend");
@@ -90,6 +91,9 @@ app.MapControllers();
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    
+    db.Database.Migrate();
+
     if (!db.Users.Any(u => u.Role == "Admin"))
     {
         var adminUsername = builder.Configuration["AdminSeed:Username"] ?? "admin";

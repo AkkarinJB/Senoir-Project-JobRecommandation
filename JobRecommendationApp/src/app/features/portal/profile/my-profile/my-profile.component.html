@@ -1,8 +1,66 @@
 <div class="card max-w-xl-5">
-  <h1 class="page-title">โปรไฟล์ของฉัน</h1>
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <h1 class="page-title mb-0!">โปรไฟล์ของฉัน</h1>
+  </div>
 
   @if (isLoading()) {
     <p class="text-muted">กำลังโหลด...</p>
+  } @else if (hasProfile() && !isEditing()) {
+    @if (successMessage()) {
+      <div class="rounded-lg bg-green-50 border border-green-200 text-green-700 px-4 py-3 text-sm mb-6">
+        {{ successMessage() }}
+      </div>
+    }
+    @if (errorMessage()) {
+      <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm mb-6">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <div class="space-y-5">
+      <div>
+        <div class="text-sm font-medium text-gray-500 mb-1">ชื่อ-นามสกุล</div>
+        <div class="text-base font-medium text-gray-900">{{ savedProfile()?.fullName }}</div>
+      </div>
+
+      <div>
+        <div class="text-sm font-medium text-gray-500 mb-2">ทักษะ</div>
+        <div class="flex flex-wrap gap-2">
+          @for (skill of savedProfile()?.skills ?? []; track skill.id) {
+            <span class="inline-flex items-center rounded-full bg-brand-50 text-brand-700 border border-brand-200 px-3 py-1 text-sm font-medium">
+              {{ skill.name }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+        <div>
+          <div class="text-sm font-medium text-gray-500 mb-1">เงินเดือนที่คาดหวัง</div>
+          <div class="text-base text-gray-900">{{ savedProfile()?.expectedSalary | number }} บาท</div>
+        </div>
+        <div>
+          <div class="text-sm font-medium text-gray-500 mb-1">ประสบการณ์</div>
+          <div class="text-base text-gray-900">{{ savedProfile()?.experienceYears }} ปี</div>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-gray-100">
+        <div class="text-sm font-medium text-gray-500 mb-1">พื้นที่ที่ต้องการทำงาน</div>
+        <div class="text-base text-gray-900">
+          {{ savedProfile()?.preferredLocation || 'ไม่ได้ระบุ' }}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+        <button type="button" (click)="startEditing()" class="btn-primary">
+          แก้ไขโปรไฟล์
+        </button>
+        <button type="button" (click)="deleteProfile()" class="btn-ghost-danger">
+          ลบโปรไฟล์
+        </button>
+      </div>
+    </div>
   } @else {
     @if (!hasProfile()) {
       <p class="text-sm text-muted mb-4">คุณยังไม่ได้สร้างโปรไฟล์ — กรอกข้อมูลด้านล่างเพื่อเริ่มใช้งานระบบแนะนำงาน</p>
@@ -31,9 +89,16 @@
       </div>
 
       <div>
-        <label class="form-label">พื้นที่ที่ต้องการทำงาน</label>
-        <input type="text" name="preferredLocation" [(ngModel)]="form.preferredLocation" placeholder="เช่น อุดรธานี"
-               class="form-input" />
+        <label class="form-label">พื้นที่ที่ต้องการทำงาน (จังหวัดอุดรธานี)</label>
+        <select name="preferredLocation" [(ngModel)]="form.preferredLocation" class="form-input">
+          <option value="">-- เลือกอำเภอที่ต้องการทำงาน --</option>
+          @if (legacyLocation()) {
+            <option [value]="legacyLocation()">{{ legacyLocation() }} (ข้อมูลเดิม)</option>
+          }
+          @for (district of districts; track district) {
+            <option [value]="district">{{ district }}</option>
+          }
+        </select>
       </div>
 
       @if (errorMessage()) {
@@ -48,6 +113,9 @@
           {{ isSubmitting() ? 'กำลังบันทึก...' : (hasProfile() ? 'บันทึกการแก้ไข' : 'สร้างโปรไฟล์') }}
         </button>
         @if (hasProfile()) {
+          <button type="button" (click)="cancelEditing()" [disabled]="isSubmitting()" class="btn-outline">
+            ยกเลิก
+          </button>
           <button type="button" (click)="deleteProfile()" [disabled]="isSubmitting()" class="btn-ghost-danger">
             ลบโปรไฟล์
           </button>

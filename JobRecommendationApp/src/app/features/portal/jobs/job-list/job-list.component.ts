@@ -27,6 +27,7 @@ interface JobListItem {
   imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './job-list.component.html'
 })
+
 export class JobListComponent extends ListPageBase {
   private jobService = inject(JobService);
   private recommendationService = inject(RecommendationService);
@@ -50,6 +51,7 @@ export class JobListComponent extends ListPageBase {
     this.loadJobs();
   }
 
+  //#region LoadJobs
   private loadJobs() {
     this.isLoading.set(true);
     this.errorMessage.set(null);
@@ -61,7 +63,10 @@ export class JobListComponent extends ListPageBase {
         .subscribe((recommendations) => {
           if (recommendations) {
             this.isRecommendationMode.set(true);
-            this.jobs.set(recommendations.map((r) => this.mapRecommendation(r)));
+            this.jobs.set(
+              recommendations
+              .filter((r) => r.matchPercentage >= 50)
+              .map((r) => this.mapRecommendation(r)));
             this.isLoading.set(false);
           } else {
             this.loadPlainJobList();
@@ -71,6 +76,8 @@ export class JobListComponent extends ListPageBase {
       this.loadPlainJobList();
     }
   }
+ //#endregion LoadJobs
+
 
   private loadPlainJobList() {
     this.jobService.getAllJobs().subscribe({

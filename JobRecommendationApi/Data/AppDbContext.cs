@@ -20,6 +20,7 @@ namespace JobRecommendationApi.Data
         public DbSet<Notification> Notifications { get; set; }
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<Skill> Skills { get; set; }
+        public DbSet<SavedJob> SavedJobs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -76,6 +77,23 @@ namespace JobRecommendationApi.Data
                 .HasMany(j => j.RequiredSkills)
                 .WithMany()
                 .UsingEntity(j => j.ToTable("JobPostSkills"));
+            
+            // Bookmark Job
+             modelBuilder.Entity<SavedJob>()
+                .HasIndex(s => new { s.UserId, s.JobPostId })
+                .IsUnique();
+
+            modelBuilder.Entity<SavedJob>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(s => s.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<SavedJob>()
+                .HasOne<JobPost>()
+                .WithMany()
+                .HasForeignKey(s => s.JobPostId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

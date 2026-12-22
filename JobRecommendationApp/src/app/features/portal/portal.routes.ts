@@ -43,6 +43,16 @@ export const PORTAL_ROUTES: Routes = [
         path: 'my-applications',
         canActivate: [roleGuard(['JobSeeker'])],
         loadComponent: () => import('./applications/my-applications/my-applications.component').then(c => c.MyApplicationsComponent)
+      },
+       {
+        path: 'my-applications',
+        canActivate: [roleGuard(['JobSeeker'])],
+        loadComponent: () => import('./applications/my-applications/my-applications.component').then(c => c.MyApplicationsComponent)
+      },
+      {
+        path: 'saved-jobs',
+        canActivate: [roleGuard(['JobSeeker'])],
+        loadComponent: () => import('./saved-jobs/saved-jobs.component').then(c => c.SavedJobsComponent)
       }
     ]
   }

@@ -1,58 +1,144 @@
-<div class="card max-w-xl-5">
-  <div class="flex items-center justify-between gap-4 mb-6">
-    <h1 class="page-title mb-0!">โปรไฟล์ของฉัน</h1>
-  </div>
+<div class="space-y-6 max-w-8xl">
+  <div class="card">
+    <div class="flex items-center justify-between gap-4 mb-6">
+      <h1 class="page-title mb-0!">โปรไฟล์ของฉัน</h1>
+      @if (!isLoading() && hasProfile() && !isEditing()) {
+      <button type="button" (click)="startEditing()" class="btn-outline">
+        แก้ไขโปรไฟล์
+      </button>
+      }
+    </div>
 
-  @if (isLoading()) {
+    @if (isLoading()) {
     <p class="text-muted">กำลังโหลด...</p>
-  } @else if (hasProfile() && !isEditing()) {
+    } @else if (hasProfile() && !isEditing()) {
     @if (successMessage()) {
-      <div class="rounded-lg bg-green-50 border border-green-200 text-green-700 px-4 py-3 text-sm mb-6">
-        {{ successMessage() }}
-      </div>
+    <div class="rounded-lg
+         bg-green-50 border 
+         border-green-200 
+         text-green-700 px-4 py-3 text-sm mb-6">
+      {{ successMessage() }}
+    </div>
     }
-    @if (errorMessage()) {
-      <div class="rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm mb-6">
-        {{ errorMessage() }}
-      </div>
+    @if (mediaError()) {
+    <div class="rounded-lg 
+        bg-red-50 border 
+        border-red-200 
+        text-red-700 px-4 py-3 
+        text-sm mb-6">
+      {{ mediaError() }}
+    </div>
     }
 
-    <div class="space-y-5">
-      <div>
-        <div class="text-sm font-medium text-gray-500 mb-1">ชื่อ-นามสกุล</div>
-        <div class="text-base font-medium text-gray-900">{{ savedProfile()?.fullName }}</div>
+    <div class="flex flex-col sm:flex-row sm:items-center gap-6 pb-6 border-b 
+      border-gray-100">
+      <div class="relative shrink-0">
+        @if (fileUrl(savedProfile()?.profileImageUrl); as avatarUrl) {
+        <img [src]="avatarUrl" alt="รูปโปรไฟล์" class="w-24 h-24 rounded-full object-cover border-2 
+                 border-brand-200" />
+        } @else {
+        <div class="w-24 h-24 rounded-full 
+            bg-brand-100 
+            text-brand-700 
+            flex items-center 
+            justify-center 
+            text-2xl font-bold">
+          {{ savedProfile()?.fullName?.charAt(0) || 'U' }}
+        </div>
+        }
       </div>
 
-      <div>
-        <div class="text-sm font-medium text-gray-500 mb-2">ทักษะ</div>
+      <div class="space-y-2 flex-1">
+        <h2 class="text-xl font-bold 
+          text-gray-900">{{ savedProfile()?.fullName }}</h2>
+        <p class="text-sm text-muted">
+          {{ savedProfile()?.educationLevel || 'ยังไม่ระบุระดับการศึกษา' }}
+          · {{ savedProfile()?.preferredLocation || 'ยังไม่ระบุพื้นที่' }}
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <label class="btn-outline text-sm cursor-pointer">
+            {{ isUploadingAvatar() ? 'กำลังอัปโหลด...' : 'เปลี่ยนรูปโปรไฟล์' }}
+            <input type="file" accept=".jpg,.jpeg,.png,.webp" (change)="onAvatarSelected($event)"
+              [disabled]="isUploadingAvatar()" class="hidden" />
+          </label>
+          @if (savedProfile()?.profileImageUrl) {
+          <button type="button" (click)="removeAvatar()" class="btn-ghost-danger text-sm">
+            ลบรูป
+          </button>
+          }
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-5 pt-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <div class="text-sm font-medium 
+            text-gray-500 mb-1">เบอร์โทรศัพท์</div>
+          <div class="text-base
+             text-gray-900">{{ savedProfile()?.phone || 'ไม่ได้ระบุ' }}</div>
+        </div>
+        <div>
+          <div class="text-sm font-medium 
+            text-gray-500 mb-1">วันเกิด</div>
+          <div class="text-base 
+            text-gray-900">
+            {{ savedProfile()?.dateOfBirth ? (savedProfile()?.dateOfBirth | date: 'd MMM y') : 'ไม่ได้ระบุ' }}
+          </div>
+        </div>
+        <div>
+          <div class="text-sm font-medium 
+            text-gray-500 mb-1">พื้นที่ที่ต้องการทำงาน</div>
+          <div class="text-base 
+            text-gray-900">{{ savedProfile()?.preferredLocation || 'ไม่ได้ระบุ' }}</div>
+        </div>
+      </div>
+
+      @if (savedProfile()?.bio) {
+      <div class="pt-2 border-t 
+          border-gray-100">
+        <div class="text-sm font-medium 
+            text-gray-500 mb-1">แนะนำตัว</div>
+        <p class="text-base 
+            text-gray-900 whitespace-pre-line">{{ savedProfile()?.bio }}</p>
+      </div>
+      }
+
+      <div class="pt-2 border-t 
+        border-gray-100">
+        <div class="text-sm font-medium 
+          text-gray-500 mb-2">ทักษะ</div>
         <div class="flex flex-wrap gap-2">
           @for (skill of savedProfile()?.skills ?? []; track skill.id) {
-            <span class="inline-flex items-center rounded-full bg-brand-50 text-brand-700 border border-brand-200 px-3 py-1 text-sm font-medium">
-              {{ skill.name }}
-            </span>
+          <span class="inline-flex items-center rounded-full 
+              bg-brand-50 
+              text-brand-700 border 
+              border-brand-200 px-3 py-1 
+              text-sm font-medium">
+            {{ skill.name }}
+          </span>
           }
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t 
+        border-gray-100">
         <div>
-          <div class="text-sm font-medium text-gray-500 mb-1">เงินเดือนที่คาดหวัง</div>
-          <div class="text-base text-gray-900">{{ savedProfile()?.expectedSalary | number }} บาท</div>
+          <div class="text-sm font-medium 
+            text-gray-500 mb-1">เงินเดือนที่คาดหวัง</div>
+          <div class="text-base 
+            text-gray-900">{{ savedProfile()?.expectedSalary | number }} บาท</div>
         </div>
         <div>
-          <div class="text-sm font-medium text-gray-500 mb-1">ประสบการณ์</div>
-          <div class="text-base text-gray-900">{{ savedProfile()?.experienceYears }} ปี</div>
+          <div class="text-sm font-medium 
+            text-gray-500 mb-1">ประสบการณ์รวม</div>
+          <div class="text-base 
+            text-gray-900">{{ savedProfile()?.experienceYears }} ปี</div>
         </div>
       </div>
 
-      <div class="pt-2 border-t border-gray-100">
-        <div class="text-sm font-medium text-gray-500 mb-1">พื้นที่ที่ต้องการทำงาน</div>
-        <div class="text-base text-gray-900">
-          {{ savedProfile()?.preferredLocation || 'ไม่ได้ระบุ' }}
-        </div>
-      </div>
-
-      <div class="flex items-center gap-3 pt-4 border-t border-gray-100">
+      <div class="flex items-center gap-3 pt-4 border-t 
+        border-gray-100">
         <button type="button" (click)="startEditing()" class="btn-primary">
           แก้ไขโปรไฟล์
         </button>
@@ -61,19 +147,47 @@
         </button>
       </div>
     </div>
-  } @else {
+    } @else {
     @if (!hasProfile()) {
-      <p class="text-sm text-muted mb-4">คุณยังไม่ได้สร้างโปรไฟล์ — กรอกข้อมูลด้านล่างเพื่อเริ่มใช้งานระบบแนะนำงาน</p>
+    <p class="text-sm text-muted mb-4">คุณยังไม่ได้สร้างโปรไฟล์ — กรอกข้อมูลด้านล่างเพื่อเริ่มใช้งานระบบแนะนำงาน</p>
     }
 
     <form (ngSubmit)="submit()" class="space-y-4">
-      <div>
-        <label class="form-label">ชื่อ-นามสกุล</label>
-        <input type="text" name="fullName" [(ngModel)]="form.fullName" required class="form-input" />
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">ชื่อ-นามสกุล *</label>
+          <input type="text" name="fullName" [(ngModel)]="form.fullName" required class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">เบอร์โทรศัพท์</label>
+          <input type="text" name="phone" [(ngModel)]="form.phone" placeholder="เช่น 081-234-5678" class="form-input" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">วันเกิด</label>
+          <input type="date" name="dateOfBirth" [(ngModel)]="form.dateOfBirth" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">ระดับการศึกษาสูงสุด</label>
+          <select name="educationLevel" [(ngModel)]="form.educationLevel" class="form-input">
+            <option value="">-- เลือกระดับการศึกษา --</option>
+            @for (edu of educationLevels; track edu) {
+            <option [value]="edu">{{ edu }}</option>
+            }
+          </select>
+        </div>
       </div>
 
       <div>
-        <label class="form-label">ทักษะ</label>
+        <label class="form-label">แนะนำตัวโดยย่อ</label>
+        <textarea name="bio" [(ngModel)]="form.bio" rows="3"
+          placeholder="เล่าประวัติย่อ จุดเด่น หรือเป้าหมายการทำงานของคุณ..." class="form-input"></textarea>
+      </div>
+
+      <div>
+        <label class="form-label">ทักษะ *</label>
         <app-skill-chip-select [selected]="selectedSkills" (selectedChange)="onSkillsChange($event)" />
       </div>
 
@@ -93,19 +207,16 @@
         <select name="preferredLocation" [(ngModel)]="form.preferredLocation" class="form-input">
           <option value="">-- เลือกอำเภอที่ต้องการทำงาน --</option>
           @if (legacyLocation()) {
-            <option [value]="legacyLocation()">{{ legacyLocation() }} (ข้อมูลเดิม)</option>
+          <option [value]="legacyLocation()">{{ legacyLocation() }} (ข้อมูลเดิม)</option>
           }
           @for (district of districts; track district) {
-            <option [value]="district">{{ district }}</option>
+          <option [value]="district">{{ district }}</option>
           }
         </select>
       </div>
 
       @if (errorMessage()) {
-        <p class="form-error">{{ errorMessage() }}</p>
-      }
-      @if (successMessage()) {
-        <p class="form-success">{{ successMessage() }}</p>
+      <p class="form-error">{{ errorMessage() }}</p>
       }
 
       <div class="flex items-center gap-3">
@@ -113,14 +224,166 @@
           {{ isSubmitting() ? 'กำลังบันทึก...' : (hasProfile() ? 'บันทึกการแก้ไข' : 'สร้างโปรไฟล์') }}
         </button>
         @if (hasProfile()) {
-          <button type="button" (click)="cancelEditing()" [disabled]="isSubmitting()" class="btn-outline">
-            ยกเลิก
-          </button>
-          <button type="button" (click)="deleteProfile()" [disabled]="isSubmitting()" class="btn-ghost-danger">
-            ลบโปรไฟล์
-          </button>
+        <button type="button" (click)="cancelEditing()" [disabled]="isSubmitting()" class="btn-outline">
+          ยกเลิก
+        </button>
+        <button type="button" (click)="deleteProfile()" [disabled]="isSubmitting()" class="btn-ghost-danger">
+          ลบโปรไฟล์
+        </button>
         }
       </div>
     </form>
+    }
+  </div>
+
+  @if (!isLoading() && hasProfile()) {
+  <div class="card">
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <h2 class="text-xl font-bold text-gray-900">ประสบการณ์ทำงาน</h2>
+      @if (!isExpFormOpen()) {
+      <button type="button" (click)="openAddExperience()" class="btn-outline text-sm">
+        + เพิ่มประสบการณ์ทำงาน
+      </button>
+      }
+    </div>
+
+    @if (isExpFormOpen()) {
+    <div class="border border-gray-200 rounded-lg p-4 mb-6 bg-gray-50 space-y-4">
+      <h3 class="font-semibold text-gray-800">
+        {{ editingExpId() ? 'แก้ไขประสบการณ์ทำงาน' : 'เพิ่มประสบการณ์ทำงานใหม่' }}
+      </h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">ชื่อบริษัท / องค์กร *</label>
+          <input type="text" [(ngModel)]="expForm.companyName" name="expCompany" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">ตำแหน่ง *</label>
+          <input type="text" [(ngModel)]="expForm.position" name="expPosition" class="form-input" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">วันที่เริ่มงาน *</label>
+          <input type="date" [(ngModel)]="expForm.startDate" name="expStart" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">วันที่สิ้นสุด</label>
+          <input type="date" [(ngModel)]="expForm.endDate" name="expEnd" [disabled]="expForm.isCurrentJob"
+            class="form-input disabled:bg-gray-200" />
+          <label class="inline-flex items-center gap-2 mt-2 text-sm text-gray-700">
+            <input type="checkbox" [(ngModel)]="expForm.isCurrentJob" name="expCurrent" />
+            ยังทำงานอยู่ที่นี่ในปัจจุบัน
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label">รายละเอียดหน้าที่ความรับผิดชอบ</label>
+        <textarea [(ngModel)]="expForm.description" name="expDesc" rows="2" class="form-input"></textarea>
+      </div>
+
+      @if (expError()) {
+      <p class="form-error">{{ expError() }}</p>
+      }
+
+      <div class="flex items-center gap-3">
+        <button type="button" (click)="saveExperience()" [disabled]="isSavingExp()" class="btn-primary text-sm">
+          {{ isSavingExp() ? 'กำลังบันทึก...' : 'บันทึกประสบการณ์' }}
+        </button>
+        <button type="button" (click)="closeExpForm()" [disabled]="isSavingExp()" class="btn-outline text-sm">
+          ยกเลิก
+        </button>
+      </div>
+    </div>
+    }
+
+    @if ((savedProfile()?.workExperiences ?? []).length === 0) {
+    <p class="text-sm text-muted">ยังไม่มีข้อมูลประสบการณ์ทำงาน</p>
+    } @else {
+    <div class="divide-y divide-gray-100">
+      @for (exp of savedProfile()?.workExperiences ?? []; track exp.id) {
+      <div class="py-4 first:pt-0 last:pb-0 flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-semibold text-gray-900">{{ exp.position }}</h3>
+          <p class="text-sm text-gray-700">{{ exp.companyName }}</p>
+          <p class="text-xs text-muted mt-0.5">
+            {{ exp.startDate | date: 'MMM y' }} –
+            {{ exp.isCurrentJob ? 'ปัจจุบัน' : (exp.endDate ? (exp.endDate | date: 'MMM y') : '-') }}
+          </p>
+          @if (exp.description) {
+          <p class="text-sm text-gray-600 mt-2 whitespace-pre-line">{{ exp.description }}</p>
+          }
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" (click)="openEditExperience(exp)" class="btn-outline text-xs px-3 py-1.5">
+            แก้ไข
+          </button>
+          <button type="button" (click)="removeExperience(exp.id)" class="btn-ghost-danger text-xs px-3 py-1.5">
+            ลบ
+          </button>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="card">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+      <div>
+        <h2 class="text-xl font-bold text-gray-900">เอกสารแนบ</h2>
+        <p class="text-xs text-muted mt-1">รองรับไฟล์ .pdf ไม่เกิน 5 MB</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <select [(ngModel)]="selectedDocumentType" name="docType" class="form-input w-auto text-sm">
+          @for (type of documentTypes; track type) {
+          <option [value]="type">{{ type }}</option>
+          }
+        </select>
+        <label class="btn-primary text-sm cursor-pointer whitespace-nowrap">
+          {{ isUploadingDoc() ? 'กำลังอัปโหลด...' : '+ อัปโหลดเอกสาร' }}
+          <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" (change)="onDocumentSelected($event)"
+            [disabled]="isUploadingDoc()" class="hidden" />
+        </label>
+      </div>
+    </div>
+
+    @if ((savedProfile()?.documents ?? []).length === 0) {
+    <p class="text-sm text-muted">ยังไม่มีเอกสารแนบ</p>
+    } @else {
+    <div class="divide-y divide-gray-100">
+      @for (doc of savedProfile()?.documents ?? []; track doc.id) {
+      <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200 px-2 py-0.5 rounded">
+              {{ doc.documentType }}
+            </span>
+            <a [href]="fileUrl(doc.fileUrl)" target="_blank" rel="noopener noreferrer"
+              class="font-medium text-gray-900 hover:text-brand-600 truncate">
+              {{ doc.fileName }}
+            </a>
+          </div>
+          <p class="text-xs text-muted mt-1">
+            {{ formatBytes(doc.fileSizeBytes) }} · อัปโหลดเมื่อ {{ doc.uploadedAt | date: 'd MMM y, HH:mm' }}
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a [href]="fileUrl(doc.fileUrl)" target="_blank" rel="noopener noreferrer"
+            class="btn-outline text-xs px-3 py-1.5">
+            เปิดดู
+          </a>
+          <button type="button" (click)="removeDocument(doc.id)" class="btn-ghost-danger text-xs px-3 py-1.5">
+            ลบ
+          </button>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </div>
   }
 </div>

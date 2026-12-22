@@ -12,6 +12,8 @@ namespace JobRecommendationApi.Data
         public DbSet<User> Users { get; set; }
         public DbSet<JobPost> JobPosts { get; set; }
         public DbSet<CandidateProfile> CandidateProfiles { get; set; }
+        public DbSet<WorkExperience> WorkExperiences { get; set; }
+        public DbSet<CandidateDocument> CandidateDocuments { get; set; }
         public DbSet<EmployerProfile> EmployerProfiles { get; set; }
         public DbSet<JobCategory> JobCategories { get; set; }
         public DbSet<JobApplication> JobApplications { get; set; }
@@ -57,6 +59,18 @@ namespace JobRecommendationApi.Data
                 .HasMany(p => p.Skills)
                 .WithMany()
                 .UsingEntity(j => j.ToTable("CandidateProfileSkills"));
+
+            modelBuilder.Entity<CandidateProfile>()
+                .HasMany(p => p.WorkExperiences)
+                .WithOne()
+                .HasForeignKey(w => w.CandidateProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<CandidateProfile>()
+                .HasMany(p => p.Documents)
+                .WithOne()
+                .HasForeignKey(d => d.CandidateProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<JobPost>()
                 .HasMany(j => j.RequiredSkills)

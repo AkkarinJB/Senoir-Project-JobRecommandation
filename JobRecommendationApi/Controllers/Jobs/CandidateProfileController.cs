@@ -49,7 +49,8 @@ namespace JobRecommendationApi.Controllers.Jobs
                 Skills = skills,
                 ExpectedSalary = request.ExpectedSalary,
                 ExperienceYears = request.ExperienceYears,
-                PreferredLocation = request.PreferredLocation?.Trim()
+                PreferredLocation = request.PreferredLocation?.Trim(),
+                IsSearchable = request.IsSearchable ?? false
             };
 
             _context.CandidateProfiles.Add(newProfile);
@@ -97,6 +98,7 @@ namespace JobRecommendationApi.Controllers.Jobs
             profile.ExpectedSalary = request.ExpectedSalary;
             profile.ExperienceYears = request.ExperienceYears;
             profile.PreferredLocation = request.PreferredLocation?.Trim();
+            profile.IsSearchable = request.IsSearchable ?? profile.IsSearchable;
             profile.UpdatedAt = DateTime.Now;
 
             _context.SaveChanges();

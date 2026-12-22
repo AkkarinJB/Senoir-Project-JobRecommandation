@@ -42,20 +42,16 @@ namespace JobRecommendationApi.Controllers
         }
 
         // เทียบทักษะของงานหนึ่งใบกับโปรไฟล์ผู้สมัคร แล้วคืนผลลัพธ์พร้อมเปอร์เซ็นต์ความเหมาะสม
-        // Skill เป็น master data ที่ผ่านการ dedupe ตอนสร้างแล้ว จึงเปรียบชื่อ (ผ่าน string ที่ join จาก relation)
-        // ให้ผลลัพธ์เดียวกับเทียบด้วย Skill ID ทุกประการ — ใช้ MatchingService ตัวเดิมที่ผ่านการ demo/ทดสอบแล้วได้เลย
         private JobRecommendationResultDto BuildRecommendation(JobPost job, ICollection<Skill> candidateSkills)
         {
-            var candidateSkillNames = candidateSkills.Select(s => s.Name).ToList();
-            var jobSkillNames = job.RequiredSkills.Select(s => s.Name).ToList();
+            double matchPercentage = _matchingService.CalculateJaccardByIds(
+                job.RequiredSkills.Select(s => s.Id),
+                candidateSkills.Select(s => s.Id));
 
-            double matchPercentage = _matchingService.CalculateJaccardSimilarity(
-                string.Join(", ", jobSkillNames),
-                string.Join(", ", candidateSkillNames));
-
-            var matchedSkills = jobSkillNames
-                .Select(s => s.ToLowerInvariant())
-                .Intersect(candidateSkillNames.Select(s => s.ToLowerInvariant()))
+            var candidateSkillIds = candidateSkills.Select(s => s.Id).ToHashSet();
+            var matchedSkills = job.RequiredSkills
+                .Where(s => candidateSkillIds.Contains(s.Id))
+                .Select(s => s.Name)
                 .ToList();
 
             return new JobRecommendationResultDto

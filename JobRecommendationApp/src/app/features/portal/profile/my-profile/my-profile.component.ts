@@ -58,7 +58,8 @@ export class MyProfileComponent extends FormPageBase {
     skillIds: [],
     expectedSalary: 0,
     experienceYears: 0,
-    preferredLocation: ''
+    preferredLocation: '',
+    isSearchable: false
   };
 
   constructor() {
@@ -97,7 +98,8 @@ export class MyProfileComponent extends FormPageBase {
       skillIds: profile.skills.map((s) => s.id),
       expectedSalary: profile.expectedSalary,
       experienceYears: profile.experienceYears,
-      preferredLocation: location
+      preferredLocation: location,
+      isSearchable: profile.isSearchable
     };
   }
 
@@ -193,6 +195,7 @@ export class MyProfileComponent extends FormPageBase {
           expectedSalary: payload.expectedSalary,
           experienceYears: payload.experienceYears,
           preferredLocation: payload.preferredLocation,
+          isSearchable: payload.isSearchable,
           updatedAt: new Date().toISOString()
         };
 
@@ -230,7 +233,8 @@ export class MyProfileComponent extends FormPageBase {
           skillIds: [],
           expectedSalary: 0,
           experienceYears: 0,
-          preferredLocation: ''
+          preferredLocation: '',
+          isSearchable: false
         };
         this.setSuccess('ลบโปรไฟล์สำเร็จ');
       },

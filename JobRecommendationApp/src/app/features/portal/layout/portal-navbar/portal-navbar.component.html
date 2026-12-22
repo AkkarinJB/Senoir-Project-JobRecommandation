@@ -13,11 +13,13 @@
              class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
             หน้าแรก
           </a>
-          <a routerLink="/jobs"
-             routerLinkActive="text-brand-600 font-medium"
-             class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
-            ค้นหางาน
-          </a>
+          @if (authService.role() !== 'Employer') {
+            <a routerLink="/jobs"
+               routerLinkActive="text-brand-600 font-medium"
+               class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
+              ค้นหางาน
+            </a>
+          }
         @if (authService.role() === 'JobSeeker') {
             <a routerLink="/saved-jobs"
                routerLinkActive="text-brand-600 font-medium"
@@ -38,9 +40,20 @@
             </a>
           }
           @if (authService.role() === 'Employer') {
-            <a routerLink="/employer"
+            <a routerLink="/candidates"
+               routerLinkActive="text-brand-600 font-medium"
                class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
-              หน้าจัดการของฉัน
+              ค้นหาผู้สมัคร
+            </a>
+            <a routerLink="/employer/jobs"
+               routerLinkActive="text-brand-600 font-medium"
+               class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
+              ประกาศงานของฉัน
+            </a>
+            <a routerLink="/employer/company-profile"
+               routerLinkActive="text-brand-600 font-medium"
+               class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
+              ข้อมูลบริษัท
             </a>
           }
           @if (authService.role() === 'Admin') {

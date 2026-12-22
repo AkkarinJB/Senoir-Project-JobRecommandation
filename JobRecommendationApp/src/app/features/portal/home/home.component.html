@@ -1,6 +1,12 @@
 <div class="text-center py-16">
   <p class="text-gray-500 mb-8">Udonthani.link — จับคู่ผู้หางานกับผู้ประกอบการด้วย Content-based Filtering</p>
-  <a routerLink="/jobs" class="btn-primary px-6 py-3">
-    เริ่มค้นหางาน
-  </a>
+  @if (authService.role() === 'Employer') {
+    <a routerLink="/candidates" class="btn-primary px-6 py-3">
+      เริ่มค้นหาผู้สมัคร
+    </a>
+  } @else {
+    <a routerLink="/jobs" class="btn-primary px-6 py-3">
+      เริ่มค้นหางาน
+    </a>
+  }
 </div>

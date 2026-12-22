@@ -18,11 +18,13 @@
              class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
             ค้นหางาน
           </a>
-          <!-- <a routerLink="/algorithm-demo"
-             routerLinkActive="text-brand-600 font-medium"
-             class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
-            เเนวคิดอัลกอริทึม
-          </a> -->
+        @if (authService.role() === 'JobSeeker') {
+            <a routerLink="/saved-jobs"
+               routerLinkActive="text-brand-600 font-medium"
+               class="text-gray-600 hover:text-brand-600 transition-colors px-3 py-2">
+              งานที่บันทึกไว้
+            </a>
+          } 
           @if (authService.role() === 'JobSeeker') {
             <a routerLink="/my-applications"
                routerLinkActive="text-brand-600 font-medium"

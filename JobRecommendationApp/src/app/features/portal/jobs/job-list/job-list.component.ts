@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { JobService } from '../../../../core/services/job.service';
 import { RecommendationService } from '../../../../core/services/recommendation.service';
+import { SavedJobService } from '../../../../core/services/saved-job.service';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { JobPost } from '../../../../core/models/job.model';
 import { JobRecommendation } from '../../../../core/models/recommendation.model';
@@ -27,11 +28,15 @@ interface JobListItem {
   imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './job-list.component.html'
 })
-
 export class JobListComponent extends ListPageBase {
   private jobService = inject(JobService);
   private recommendationService = inject(RecommendationService);
+  private savedJobService = inject(SavedJobService);
   private authService = inject(AuthService);
+
+  isJobSeeker = () => this.authService.role() === 'JobSeeker';
+  savedJobIds = signal<Set<number>>(new Set());
+  togglingSaveId = signal<number | null>(null);
 
   isRecommendationMode = signal(false);
   searchTerm = '';
@@ -57,6 +62,11 @@ export class JobListComponent extends ListPageBase {
     this.errorMessage.set(null);
 
     if (this.authService.role() === 'JobSeeker') {
+      this.savedJobService.getSavedJobIds().subscribe({
+        next: (ids) => this.savedJobIds.set(new Set(ids)),
+        error: () => {}
+      });
+
       this.recommendationService
         .getRecommendedJobs()
         .pipe(catchError(() => of(null)))
@@ -65,8 +75,9 @@ export class JobListComponent extends ListPageBase {
             this.isRecommendationMode.set(true);
             this.jobs.set(
               recommendations
-              .filter((r) => r.matchPercentage >= 50)
-              .map((r) => this.mapRecommendation(r)));
+                .filter((r) => r.matchPercentage >= 50)
+                .map((r) => this.mapRecommendation(r))
+            );
             this.isLoading.set(false);
           } else {
             this.loadPlainJobList();
@@ -76,8 +87,7 @@ export class JobListComponent extends ListPageBase {
       this.loadPlainJobList();
     }
   }
- //#endregion LoadJobs
-
+  //#endregion LoadJobs
 
   private loadPlainJobList() {
     this.jobService.getAllJobs().subscribe({
@@ -87,6 +97,35 @@ export class JobListComponent extends ListPageBase {
         this.isLoading.set(false);
       },
       error: (err) => this.setError(err, 'โหลดรายการงานไม่สำเร็จ กรุณาลองใหม่')
+    });
+  }
+
+  isSaved(jobId: number): boolean {
+    return this.savedJobIds().has(jobId);
+  }
+
+  toggleSave(event: Event, jobId: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.togglingSaveId() === jobId) return;
+    this.togglingSaveId.set(jobId);
+
+    const request = this.isSaved(jobId)
+      ? this.savedJobService.unsaveJob(jobId)
+      : this.savedJobService.saveJob(jobId);
+
+    request.subscribe({
+      next: (res) => {
+        this.savedJobIds.update((prev) => {
+          const next = new Set(prev);
+          if (res.saved) next.add(jobId);
+          else next.delete(jobId);
+          return next;
+        });
+        this.togglingSaveId.set(null);
+      },
+      error: () => this.togglingSaveId.set(null)
     });
   }
 

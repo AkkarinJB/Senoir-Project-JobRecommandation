@@ -21,6 +21,23 @@ namespace JobRecommendationApi.Models
         [MaxLength(100)]
         public string? Website { get; set; }
 
+        [MaxLength(20)]
+        public string? Phone { get; set; }
+
+        [MaxLength(100)]
+        public string? Email { get; set; }
+
+        [MaxLength(100)]
+        public string? BusinessType { get; set; }
+
+        [MaxLength(100)]
+        public string? IndustryType { get; set; }
+
+        [MaxLength(500)]
+        public string? LogoUrl { get; set; }
+
+        public ICollection<EmployerFile> Files { get; set; } = new List<EmployerFile>();
+
         public bool IsVerified { get; set; } = false;
 
         public DateTime? VerifiedAt { get; set; }

@@ -15,6 +15,7 @@ namespace JobRecommendationApi.Data
         public DbSet<WorkExperience> WorkExperiences { get; set; }
         public DbSet<CandidateDocument> CandidateDocuments { get; set; }
         public DbSet<EmployerProfile> EmployerProfiles { get; set; }
+        public DbSet<EmployerFile> EmployerFiles { get; set; }
         public DbSet<JobCategory> JobCategories { get; set; }
         public DbSet<JobApplication> JobApplications { get; set; }
         public DbSet<Notification> Notifications { get; set; }
@@ -35,6 +36,12 @@ namespace JobRecommendationApi.Data
                 .HasIndex(p => p.UserId).IsUnique();
             modelBuilder.Entity<EmployerProfile>()
                 .HasIndex(p => p.UserId).IsUnique();
+
+            modelBuilder.Entity<EmployerProfile>()
+                .HasMany(p => p.Files)
+                .WithOne()
+                .HasForeignKey(f => f.EmployerProfileId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<JobApplication>()
                 .HasIndex(a => new { a.JobPostId, a.CandidateProfileId }).IsUnique();

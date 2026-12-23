@@ -356,7 +356,7 @@
         </select>
         <label class="btn-primary text-sm cursor-pointer whitespace-nowrap">
           {{ isUploadingDoc() ? 'กำลังอัปโหลด...' : '+ อัปโหลดเอกสาร' }}
-          <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" (change)="onDocumentSelected($event)"
+          <input type="file" accept=".pdf" (change)="onDocumentSelected($event)"
             [disabled]="isUploadingDoc()" class="hidden" />
         </label>
       </div>

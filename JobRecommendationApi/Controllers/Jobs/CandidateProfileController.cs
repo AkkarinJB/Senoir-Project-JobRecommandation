@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using JobRecommendationApi.Data;
 using JobRecommendationApi.Models;
 using JobRecommendationApi.DTOs;
+using JobRecommendationApi.Services;
 
 namespace JobRecommendationApi.Controllers.Jobs
 {
@@ -317,36 +318,10 @@ namespace JobRecommendationApi.Controllers.Jobs
         }
 
 
-        private string GetWebRootPath()
-        {
-            return _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
-        }
+        private Task<string> SaveFileAsync(IFormFile file, string subFolder, string ext) =>
+            FileStorage.SaveAsync(FileStorage.WebRoot(_env), subFolder, file, ext);
 
-        private async Task<string> SaveFileAsync(IFormFile file, string subFolder, string ext)
-        {
-            var targetFolder = Path.Combine(GetWebRootPath(), subFolder);
-            Directory.CreateDirectory(targetFolder);
-
-            var uniqueName = $"{Guid.NewGuid():N}{ext}";
-            var fullPath = Path.Combine(targetFolder, uniqueName);
-
-            await using var stream = new FileStream(fullPath, FileMode.Create);
-            await file.CopyToAsync(stream);
-
-            var urlPath = subFolder.Replace('\\', '/');
-            return $"/{urlPath}/{uniqueName}";
-        }
-
-        private void DeletePhysicalFile(string? relativeUrl)
-        {
-            if (string.IsNullOrWhiteSpace(relativeUrl)) return;
-
-            var trimmed = relativeUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
-            var fullPath = Path.Combine(GetWebRootPath(), trimmed);
-            if (System.IO.File.Exists(fullPath))
-            {
-                System.IO.File.Delete(fullPath);
-            }
-        }
+        private void DeletePhysicalFile(string? relativeUrl) =>
+            FileStorage.Delete(FileStorage.WebRoot(_env), relativeUrl);
     }
 }

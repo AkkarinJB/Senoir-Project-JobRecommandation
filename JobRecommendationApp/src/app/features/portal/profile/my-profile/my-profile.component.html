@@ -215,6 +215,17 @@
         </select>
       </div>
 
+      <label class="flex items-start gap-3 border border-gray-200 rounded-lg p-4 cursor-pointer">
+        <input type="checkbox" name="isSearchable" [(ngModel)]="form.isSearchable" class="mt-1" />
+        <span>
+          <span class="block text-sm font-medium text-gray-900">อนุญาตให้บริษัทค้นหาโปรไฟล์ของฉัน</span>
+          <span class="block text-xs text-muted mt-1">
+            บริษัทที่ยืนยันตัวตนแล้วจะเห็นชื่อ รูป ทักษะ ประวัติการศึกษาและการทำงาน
+            ส่วนอีเมล เบอร์โทร และเอกสารแนบ จะเห็นเมื่อคุณสมัครงานกับบริษัทนั้นแล้วเท่านั้น
+          </span>
+        </span>
+      </label>
+
       @if (errorMessage()) {
       <p class="form-error">{{ errorMessage() }}</p>
       }
@@ -345,7 +356,7 @@
         </select>
         <label class="btn-primary text-sm cursor-pointer whitespace-nowrap">
           {{ isUploadingDoc() ? 'กำลังอัปโหลด...' : '+ อัปโหลดเอกสาร' }}
-          <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" (change)="onDocumentSelected($event)"
+          <input type="file" accept=".pdf" (change)="onDocumentSelected($event)"
             [disabled]="isUploadingDoc()" class="hidden" />
         </label>
       </div>

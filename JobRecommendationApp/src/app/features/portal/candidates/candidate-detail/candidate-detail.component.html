@@ -1,0 +1,78 @@
+<div class="max-w-3xl mx-auto space-y-6">
+  <button type="button" (click)="back()" class="btn-outline text-sm">← กลับ</button>
+
+  @if (isLoading()) {
+    <p class="text-muted">กำลังโหลด...</p>
+  } @else if (errorMessage()) {
+    <p class="form-error">{{ errorMessage() }}</p>
+  } @else {
+   @if (candidate(); as c) {
+    <div class="card">
+      <div class="flex items-center gap-4">
+        @if (fileUrl(c.profileImageUrl); as src) {
+          <img [src]="src" alt="" class="w-20 h-20 rounded-full object-cover" />
+        } @else {
+          <div class="w-20 h-20 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-2xl">
+            {{ c.fullName.charAt(0) }}
+          </div>
+        }
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">{{ c.fullName }}</h1>
+          <p class="text-sm text-muted">
+            {{ c.preferredLocation || 'ไม่ระบุพื้นที่' }} · ประสบการณ์ {{ c.experienceYears }} ปี
+            {{ c.educationLevel ? '· ' + c.educationLevel : '' }}
+          </p>
+          <p class="text-sm text-gray-600">เงินเดือนที่คาดหวัง {{ c.expectedSalary | number }} บาท</p>
+        </div>
+      </div>
+
+      @if (c.bio) {
+        <p class="text-gray-700 mt-4 whitespace-pre-line">{{ c.bio }}</p>
+      }
+
+      <h2 class="font-semibold text-gray-900 mt-6 mb-2">ทักษะ</h2>
+      <div class="flex flex-wrap gap-2">
+        @for (skill of c.skills; track skill) {
+          <span class="bg-brand-50 text-brand-700 text-sm px-3 py-1 rounded-full">{{ skill }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">ประสบการณ์ทำงาน</h2>
+      @for (exp of c.workExperiences; track $index) {
+        <div class="py-3 border-b border-gray-100 last:border-0">
+          <h3 class="font-semibold text-gray-900">{{ exp.position }}</h3>
+          <p class="text-sm text-gray-700">{{ exp.companyName }}</p>
+          <p class="text-xs text-muted">
+            {{ exp.startDate | date: 'MMM y' }} –
+            {{ exp.isCurrentJob ? 'ปัจจุบัน' : (exp.endDate ? (exp.endDate | date: 'MMM y') : '-') }}
+          </p>
+          @if (exp.description) {
+            <p class="text-sm text-gray-600 mt-2 whitespace-pre-line">{{ exp.description }}</p>
+          }
+        </div>
+      } @empty {
+        <p class="text-sm text-muted">ยังไม่มีข้อมูลประสบการณ์ทำงาน</p>
+      }
+    </div>
+
+    <div class="card">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">ข้อมูลติดต่อ</h2>
+      @if (c.contact; as contact) {
+        <p class="text-sm text-gray-700">อีเมล: {{ contact.email || '-' }}</p>
+        <p class="text-sm text-gray-700">เบอร์โทร: {{ contact.phone || '-' }}</p>
+        @for (doc of contact.documents; track doc.fileUrl) {
+          <p class="text-sm mt-2">
+            {{ doc.documentType }}:
+            <a [href]="fileUrl(doc.fileUrl)" target="_blank" rel="noopener noreferrer"
+              class="text-brand-600 underline">{{ doc.fileName }}</a>
+          </p>
+        }
+      } @else {
+        <p class="text-sm text-muted">ข้อมูลติดต่อและเอกสารแนบจะแสดงเมื่อผู้สมัครส่งใบสมัครงานกับบริษัทของคุณ</p>
+      }
+    </div>
+  }
+  }
+</div>

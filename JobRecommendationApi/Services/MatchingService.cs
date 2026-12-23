@@ -7,6 +7,18 @@ namespace JobRecommendationApi.Services
 {
     public class MatchingService : IMatchingService
     {
+        // เทียบด้วย Skill ID เพื่อไม่ให้ทักษะหลายคำ (เช่น "Microsoft Excel") ถูกแยกเป็นคำ ๆ
+        public double CalculateJaccardByIds(IEnumerable<int> requiredSkillIds, IEnumerable<int> candidateSkillIds)
+        {
+            var required = requiredSkillIds.ToHashSet();
+            var candidate = candidateSkillIds.ToHashSet();
+
+            var intersection = required.Count(candidate.Contains);
+            var union = required.Count + candidate.Count - intersection;
+
+            return union == 0 ? 0.0 : Math.Round(intersection * 100.0 / union, 2);
+        }
+
         public double CalculateJaccardSimilarity(string jobSkills, string candidateSkills)
         {
             if (string.IsNullOrWhiteSpace(jobSkills) || string.IsNullOrWhiteSpace(candidateSkills))

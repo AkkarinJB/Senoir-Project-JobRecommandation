@@ -1,6 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { AdminService } from '../../../core/services/admin.service';
-import { EmployerProfile } from '../../../core/models/employer-profile.model';
+import {
+  EMPLOYER_DOCUMENT_LABELS,
+  EmployerFile,
+  EmployerProfile
+} from '../../../core/models/employer-profile.model';
+import { saveBlob } from '../../../core/utils/save-blob.util';
 import { ListPageBase } from '../../../shared/base/list-page-base';
 
 @Component({
@@ -12,6 +17,18 @@ export class AdminEmployersComponent extends ListPageBase {
   private adminService = inject(AdminService);
 
   employers = signal<EmployerProfile[]>([]);
+  readonly documentLabels = EMPLOYER_DOCUMENT_LABELS;
+
+  documents(employer: EmployerProfile): EmployerFile[] {
+    return (employer.files ?? []).filter((f) => f.fileType !== 'Image');
+  }
+
+  download(doc: EmployerFile) {
+    this.adminService.downloadEmployerDocument(doc.id).subscribe({
+      next: (blob) => saveBlob(blob, doc.fileName),
+      error: () => alert('ดาวน์โหลดเอกสารไม่สำเร็จ')
+    });
+  }
 
   constructor() {
     super();

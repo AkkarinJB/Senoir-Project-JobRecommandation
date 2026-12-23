@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using JobRecommendationApi.Data;
 using JobRecommendationApi.Models;
@@ -31,8 +32,23 @@ namespace JobRecommendationApi.Controllers.Admin
         [HttpGet("employers/pending")]
         public IActionResult GetPendingEmployers()
         {
-            var pending = _context.EmployerProfiles.Where(p => !p.IsVerified).ToList();
+            var pending = _context.EmployerProfiles
+                .Include(p => p.Files.OrderByDescending(f => f.UploadedAt))
+                .Where(p => !p.IsVerified)
+                .ToList();
             return Ok(pending);
+        }
+
+        [HttpGet("employers/files/{fileId}/download")]
+        public IActionResult DownloadEmployerDocument(int fileId, [FromServices] IWebHostEnvironment env)
+        {
+            var record = _context.EmployerFiles.FirstOrDefault(f => f.Id == fileId && f.FileType != EmployerFileType.Image);
+            if (record == null) return NotFound("ไม่พบเอกสาร");
+
+            var path = FileStorage.FullPath(Path.Combine(env.ContentRootPath, "private-uploads"), record.FileUrl);
+            if (!System.IO.File.Exists(path)) return NotFound("ไม่พบไฟล์บนเซิร์ฟเวอร์");
+
+            return PhysicalFile(path, "application/octet-stream", record.FileName);
         }
 
         [HttpPost("employers/{id}/verify")]

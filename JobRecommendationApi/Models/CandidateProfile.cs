@@ -38,6 +38,9 @@ namespace JobRecommendationApi.Models
         [MaxLength(100)]
         public string? PreferredLocation { get; set; }
 
+        // ผู้หางานยินยอมให้บริษัทที่ยืนยันตัวตนแล้วค้นหาโปรไฟล์ (ค่าเริ่มต้น: ปิด)
+        public bool IsSearchable { get; set; }
+
         public DateTime? UpdatedAt { get; set; }
     }
 }

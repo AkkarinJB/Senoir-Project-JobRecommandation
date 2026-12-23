@@ -47,6 +47,7 @@ export interface CandidateProfile {
   expectedSalary: number;
   experienceYears: number;
   preferredLocation: string | null;
+  isSearchable: boolean;
   updatedAt: string | null;
 }
 
@@ -60,4 +61,5 @@ export interface CandidateProfilePayload {
   expectedSalary: number;
   experienceYears: number;
   preferredLocation: string | null;
+  isSearchable: boolean;
 }

@@ -7,6 +7,8 @@ using JobRecommendationApi.Data;
 using JobRecommendationApi.Services;
 using JobRecommendationApi.Models;
 
+// ต้องมี wwwroot ก่อนสร้าง host ไม่เช่นนั้นรูปที่อัปโหลดครั้งแรกจะเปิดไม่ได้จนกว่าจะรีสตาร์ท
+Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>

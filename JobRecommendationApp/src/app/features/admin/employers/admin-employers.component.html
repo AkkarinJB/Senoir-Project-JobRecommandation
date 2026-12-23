@@ -22,6 +22,21 @@
             @if (employer.website) {
               <p class="text-sm text-muted">เว็บไซต์: {{ employer.website }}</p>
             }
+            @if (employer.phone || employer.email) {
+              <p class="text-sm text-muted">ติดต่อ: {{ employer.phone }} {{ employer.email }}</p>
+            }
+            @if (employer.businessType || employer.industryType) {
+              <p class="text-sm text-muted">{{ employer.businessType }} {{ employer.industryType }}</p>
+            }
+            <div class="mt-2">
+              @for (doc of documents(employer); track doc.id) {
+                <button type="button" (click)="download(doc)" class="block text-sm text-brand-600 underline">
+                  {{ documentLabels[doc.fileType] }}: {{ doc.fileName }}
+                </button>
+              } @empty {
+                <p class="text-sm text-amber-700">ยังไม่ได้อัปโหลดเอกสารรับรอง</p>
+              }
+            </div>
           </div>
           <div class="flex gap-2 shrink-0">
             <button (click)="verify(employer.id)" class="btn-primary">ยืนยันตัวตน</button>

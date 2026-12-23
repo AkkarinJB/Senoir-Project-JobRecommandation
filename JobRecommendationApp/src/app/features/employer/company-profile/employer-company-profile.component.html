@@ -1,4 +1,5 @@
-<div class="card max-w-6xl">
+<div class="max-w-6xl space-y-6">
+<div class="card">
   <h1 class="page-title">ข้อมูลบริษัท</h1>
   @if (isLoading()) {
     <p class="text-muted">กำลังโหลด...</p>
@@ -48,6 +49,38 @@
                class="form-input" />
       </div>
 
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">เบอร์โทรศัพท์</label>
+          <input type="tel" name="phone" [(ngModel)]="form.phone" maxlength="20" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">อีเมลบริษัท</label>
+          <input type="email" name="email" [(ngModel)]="form.email" maxlength="100" class="form-input" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="form-label">ประเภทธุรกิจ</label>
+          <select name="businessType" [(ngModel)]="form.businessType" class="form-input">
+            <option value="">-- เลือกประเภทธุรกิจ --</option>
+            @for (type of businessTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="form-label">ประเภทอุตสาหกรรม</label>
+          <select name="industryType" [(ngModel)]="form.industryType" class="form-input">
+            <option value="">-- เลือกประเภทอุตสาหกรรม --</option>
+            @for (type of industryTypes; track type) {
+              <option [value]="type">{{ type }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
       <div>
         <label class="form-label">เว็บไซต์</label>
         <input type="text" 
@@ -64,6 +97,7 @@
         <p class="form-success">{{ successMessage() }}</p>
       }
 
+      <div class="flex items-center gap-3">
       <button type="submit" 
               [disabled]="isSubmitting()" 
               class="btn-primary">
@@ -73,6 +107,91 @@
           ? 'บันทึกการแก้ไข' : 'สร้างข้อมูลบริษัท') 
         }}
       </button>
+        @if (hasProfile()) {
+          <button type="button" (click)="deleteProfile()" [disabled]="isSubmitting()" class="btn-ghost-danger">
+            ลบข้อมูลบริษัท
+          </button>
+        }
+      </div>
     </form>
   }
+</div>
+
+@if (!isLoading() && hasProfile()) {
+  @if (mediaError()) {
+    <p class="form-error">{{ mediaError() }}</p>
+  }
+
+  <div class="card">
+    <h2 class="text-xl font-bold text-gray-900 mb-4">โลโก้และรูปภาพประกอบบริษัท</h2>
+
+    <div class="flex items-center gap-4 mb-6">
+      @if (imageUrl(logoUrl()); as src) {
+        <img [src]="src" alt="โลโก้บริษัท" class="w-24 h-24 rounded-lg object-contain border border-gray-200" />
+      } @else {
+        <div class="w-24 h-24 rounded-lg bg-gray-100 text-gray-500 flex items-center justify-center text-sm">
+          ไม่มีโลโก้
+        </div>
+      }
+      <div class="flex flex-col items-start gap-2">
+        <label class="btn-primary text-sm cursor-pointer">
+          {{ logoUrl() ? 'เปลี่ยนโลโก้' : '+ อัปโหลดโลโก้' }}
+          <input type="file" id="logoInput" accept=".jpg,.jpeg,.png,.webp" class="hidden"
+            (change)="onLogoSelected($event)" [disabled]="isUploading()" />
+        </label>
+        @if (logoUrl()) {
+          <button type="button" (click)="removeLogo()" class="btn-ghost-danger text-sm">ลบโลโก้</button>
+        }
+        <p class="text-xs text-muted">.jpg .png .webp ไม่เกิน 2 MB</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      @for (image of images(); track image.id) {
+        <div>
+          <img [src]="imageUrl(image.fileUrl)" [alt]="image.fileName"
+            class="w-full h-36 object-cover rounded-lg border border-gray-200" />
+          <button type="button" (click)="removeFile(image)" class="btn-ghost-danger text-xs px-2 py-1 mt-1">ลบรูป</button>
+        </div>
+      }
+    </div>
+    @if (images().length < 6) {
+      <label class="btn-outline text-sm cursor-pointer mt-3">
+        + เพิ่มรูปภาพประกอบ ({{ images().length }}/6)
+        <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,.webp" class="hidden"
+          (change)="onFileSelected($event, 'Image')" [disabled]="isUploading()" />
+      </label>
+    }
+  </div>
+
+  <div class="card">
+    <h2 class="text-xl font-bold text-gray-900">เอกสารรับรองความน่าเชื่อถือ</h2>
+    <p class="text-xs text-muted mt-1 mb-4">
+      .pdf .jpg .png ไม่เกิน 5 MB · เห็นได้เฉพาะคุณและผู้ดูแลระบบ
+    </p>
+
+    @for (item of documentTypes; track item.type) {
+      <div class="border-t border-gray-100 py-4">
+        <div class="flex items-center justify-between gap-4">
+          <h3 class="font-semibold text-gray-800">{{ item.label }}</h3>
+          <label class="btn-outline text-sm cursor-pointer whitespace-nowrap">
+            + อัปโหลด
+            <input type="file" [id]="'doc-' + item.type" accept=".pdf,.jpg,.jpeg,.png" class="hidden"
+              (change)="onFileSelected($event, item.type)" [disabled]="isUploading()" />
+          </label>
+        </div>
+        @for (doc of documentsOf(item.type); track doc.id) {
+          <div class="flex items-center justify-between gap-4 mt-2">
+            <button type="button" (click)="download(doc)" class="text-brand-600 underline text-sm truncate">
+              {{ doc.fileName }}
+            </button>
+            <button type="button" (click)="removeFile(doc)" class="btn-ghost-danger text-xs px-3 py-1.5">ลบ</button>
+          </div>
+        } @empty {
+          <p class="text-sm text-muted mt-1">ยังไม่มีเอกสาร</p>
+        }
+      </div>
+    }
+  </div>
+}
 </div>

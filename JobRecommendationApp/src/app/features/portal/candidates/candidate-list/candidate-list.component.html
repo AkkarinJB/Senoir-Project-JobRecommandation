@@ -1,0 +1,110 @@
+<div>
+  <h1 class="page-title">ค้นหาผู้สมัคร</h1>
+
+  <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-6 space-y-4">
+    <div class="flex gap-2">
+      <button type="button" (click)="setMode('job')" class="btn-outline text-sm"
+        [class.btn-outline-active]="mode === 'job'">
+        จากประกาศงานของฉัน
+      </button>
+      <button type="button" (click)="setMode('skills')" class="btn-outline text-sm"
+        [class.btn-outline-active]="mode === 'skills'">
+        เลือกทักษะเอง
+      </button>
+    </div>
+
+    @if (mode === 'job') {
+      <div>
+        <label class="form-label" for="jobSelect">ประกาศงาน</label>
+        <select id="jobSelect" [(ngModel)]="selectedJobId" (ngModelChange)="onJobChange()" class="form-input">
+          <option [ngValue]="null">-- เลือกประกาศงาน --</option>
+          @for (job of jobs(); track job.id) {
+            <option [ngValue]="job.id">{{ job.title }}</option>
+          }
+        </select>
+        @if (jobs().length === 0) {
+          <p class="text-sm text-muted mt-2">
+            ยังไม่มีประกาศงาน
+            <a routerLink="/employer/jobs/create" class="text-brand-600 underline">สร้างประกาศงาน</a>
+          </p>
+        }
+      </div>
+    } @else {
+      <div>
+        <label class="form-label">ทักษะที่ต้องการ</label>
+        <app-skill-chip-select [selected]="selectedSkills" (selectedChange)="onSkillsChange($event)" />
+      </div>
+    }
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label class="form-label" for="district">พื้นที่</label>
+        <select id="district" [(ngModel)]="district" class="form-input">
+          <option value="">ทุกพื้นที่</option>
+          @for (d of districts; track d) {
+            <option [value]="d">{{ d }}</option>
+          }
+        </select>
+      </div>
+      <div>
+        <label class="form-label" for="minExp">ประสบการณ์ขั้นต่ำ (ปี)</label>
+        <input id="minExp" type="number" min="0" [(ngModel)]="minExperience" class="form-input" />
+      </div>
+      <div>
+        <label class="form-label" for="maxSalary">เงินเดือนคาดหวังไม่เกิน (บาท)</label>
+        <input id="maxSalary" type="number" min="0" [(ngModel)]="maxSalary" class="form-input" />
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <p class="text-muted">กำลังค้นหาผู้สมัคร...</p>
+  } @else if (errorMessage()) {
+    <p class="form-error">{{ errorMessage() }}</p>
+  } @else if (!hasSearched()) {
+    <p class="text-muted">เลือกประกาศงานหรือทักษะเพื่อดูผู้สมัครที่ตรงกับความต้องการ</p>
+  } @else if (filtered().length === 0) {
+    <p class="text-muted">ยังไม่พบผู้สมัครที่ตรงกับเงื่อนไข</p>
+  } @else {
+    <p class="text-sm text-muted mb-4">พบ {{ filtered().length }} คน เรียงตามความเหมาะสม</p>
+    <div class="grid gap-4">
+      @for (c of filtered(); track c.candidateProfileId) {
+        <a [routerLink]="['/candidates', c.candidateProfileId]"
+          class="block bg-white border border-gray-200 rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow">
+          <div class="flex items-start gap-4">
+            @if (imageUrl(c.profileImageUrl); as src) {
+              <img [src]="src" alt="" class="w-14 h-14 rounded-full object-cover shrink-0" />
+            } @else {
+              <div class="w-14 h-14 rounded-full bg-gray-100 text-gray-500 flex items-center justify-center text-xl shrink-0">
+                {{ c.fullName.charAt(0) }}
+              </div>
+            }
+            <div class="flex-1 min-w-0">
+              <h2 class="text-lg font-semibold text-gray-900">{{ c.fullName }}</h2>
+              <p class="text-sm text-muted">
+                {{ c.preferredLocation || 'ไม่ระบุพื้นที่' }} · ประสบการณ์ {{ c.experienceYears }} ปี
+                {{ c.educationLevel ? '· ' + c.educationLevel : '' }}
+              </p>
+              <p class="text-sm text-gray-600 mt-1">เงินเดือนที่คาดหวัง {{ c.expectedSalary | number }} บาท</p>
+            </div>
+            <span class="bg-brand-50 text-brand-700 text-sm font-semibold px-3 py-1 rounded-full shrink-0">
+              ตรงกัน {{ c.matchPercentage }}%
+            </span>
+          </div>
+
+          <p class="text-sm text-gray-700 mt-3">
+            ตรง {{ c.matchedSkills.length }} จาก {{ c.requiredSkillCount }} ทักษะที่ต้องการ
+          </p>
+          <div class="flex flex-wrap gap-1 mt-2">
+            @for (skill of c.matchedSkills; track skill) {
+              <span class="text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded">✓ {{ skill }}</span>
+            }
+            @for (skill of c.missingSkills; track skill) {
+              <span class="text-xs bg-gray-100 text-gray-500 px-2 py-0.5 rounded">ไม่มี {{ skill }}</span>
+            }
+          </div>
+        </a>
+      }
+    </div>
+  }
+</div>

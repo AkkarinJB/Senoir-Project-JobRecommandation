@@ -23,5 +23,8 @@ namespace JobRecommendationApi.DTOs
         public decimal ExpectedSalary { get; set; }
         public int ExperienceYears { get; set; }
         public string? PreferredLocation { get; set; }
+
+        // null = ไม่เปลี่ยนค่าเดิม
+        public bool? IsSearchable { get; set; }
     }
 }

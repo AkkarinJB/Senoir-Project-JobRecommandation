@@ -19,6 +19,10 @@ export class AdminService {
     return this.http.get<EmployerProfile[]>(`${this.baseUrl}/employers/pending`);
   }
 
+  downloadEmployerDocument(fileId: number): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/employers/files/${fileId}/download`, { responseType: 'blob' });
+  }
+
   verifyEmployer(employerProfileId: number): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(`${this.baseUrl}/employers/${employerProfileId}/verify`, {});
   }

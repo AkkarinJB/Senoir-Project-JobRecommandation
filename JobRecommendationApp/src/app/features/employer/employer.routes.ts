@@ -9,27 +9,33 @@ export const EMPLOYER_ROUTES: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'dashboard',
-        loadComponent: () => import('./dashboard/employer-dashboard.component').then(c => c.EmployerDashboardComponent)
+        loadComponent: () => import('./dashboard/employer-dashboard.component')
+        .then(c => c.EmployerDashboardComponent)
       },
       {
         path: 'company-profile',
-        loadComponent: () => import('./company-profile/employer-company-profile.component').then(c => c.EmployerCompanyProfileComponent)
+        loadComponent: () => import('./company-profile/employer-company-profile.component')
+        .then(c => c.EmployerCompanyProfileComponent)
       },
       {
         path: 'jobs',
-        loadComponent: () => import('./jobs/employer-job-list/employer-job-list.component').then(c => c.EmployerJobListComponent)
+        loadComponent: () => import('./jobs/employer-job-list/employer-job-list.component')
+        .then(c => c.EmployerJobListComponent)
       },
       {
         path: 'jobs/create',
-        loadComponent: () => import('./jobs/employer-job-form/employer-job-form.component').then(c => c.EmployerJobFormComponent)
+        loadComponent: () => import('./jobs/employer-job-form/employer-job-form.component')
+        .then(c => c.EmployerJobFormComponent)
       },
       {
         path: 'jobs/:id/edit',
-        loadComponent: () => import('./jobs/employer-job-form/employer-job-form.component').then(c => c.EmployerJobFormComponent)
+        loadComponent: () => import('./jobs/employer-job-form/employer-job-form.component')
+        .then(c => c.EmployerJobFormComponent)
       },
       {
         path: 'jobs/:jobId/applicants',
-        loadComponent: () => import('./applicants/employer-applicants.component').then(c => c.EmployerApplicantsComponent)
+        loadComponent: () => import('./applicants/employer-applicants.component')
+        .then(c => c.EmployerApplicantsComponent)
       }
     ]
   }

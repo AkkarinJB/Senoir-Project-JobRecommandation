@@ -22,7 +22,9 @@ export class AdminManageJobsComponent extends ListPageBase {
         this.jobs.set(jobs);
         this.isLoading.set(false);
       },
-      error: (err) => this.setError(err, 'โหลดรายการประกาศงานไม่สำเร็จ กรุณาลองใหม่')
+      error: (err) => this.setError(err, 
+        'โหลดรายการประกาศงานไม่สำเร็จ กรุณาลองใหม่'
+      )
     });
   }
 

@@ -11,7 +11,6 @@ export const appConfig: ApplicationConfig = {
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
     provideHttpClient(withInterceptors([authInterceptor])),
-    // จำเป็นสำหรับ Angular Material (MatDialog, ripple, ฯลฯ) — ใช้ async variant เพื่อ lazy-load animation engine
     provideAnimationsAsync()
   ]
 };

@@ -17,6 +17,7 @@ import { FormPageBase } from '../../../../shared/base/form-page-base';
   templateUrl: './employer-job-form.component.html'
 })
 export class EmployerJobFormComponent extends FormPageBase {
+  //State
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private jobService = inject(JobService);
@@ -63,7 +64,9 @@ export class EmployerJobFormComponent extends FormPageBase {
           this.isLoading.set(false);
         },
         error: (err) => {
-          this.setError(err, 'โหลดข้อมูลประกาศงานไม่สำเร็จ');
+          this.setError(err, 
+            'โหลดข้อมูลประกาศงานไม่สำเร็จ'
+          );
           this.isLoading.set(false);
         }
       });
@@ -77,6 +80,7 @@ export class EmployerJobFormComponent extends FormPageBase {
     this.form.skillIds = skills.map((s) => s.id);
   }
 
+  //#region AddCategory
   addCategory() {
     const name = this.newCategoryName.trim();
     if (!name) return;
@@ -92,16 +96,18 @@ export class EmployerJobFormComponent extends FormPageBase {
       error: (err) => this.setError(err, 'เพิ่มหมวดหมู่ไม่สำเร็จ กรุณาลองใหม่')
     });
   }
+  //#endregion
 
+
+  //#region  Submit
   submit() {
     this.clearMessages();
-
     if (!this.form.title || !this.form.companyName) {
       this.errorMessage.set('กรุณากรอกตำแหน่งงานและชื่อบริษัท');
       return;
     }
     if (this.form.skillIds.length === 0) {
-      this.errorMessage.set('กรุณาเพิ่มทักษะที่ต้องการอย่างน้อย 1 รายการ (พิมพ์แล้วกด Enter หรือเลือกจากรายการ)');
+      this.errorMessage.set('กรุณาเพิ่มทักษะที่ต้องการอย่างน้อย 1 รายการ พิมพ์แล้วกด Enter หรือเลือกจากรายการ');
       return;
     }
 
@@ -122,4 +128,5 @@ export class EmployerJobFormComponent extends FormPageBase {
       }
     });
   }
+  //#endregion
 }

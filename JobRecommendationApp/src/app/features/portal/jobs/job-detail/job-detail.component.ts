@@ -15,12 +15,13 @@ import { extractErrorMessage } from '../../../../core/utils/http-error.util';
   templateUrl: './job-detail.component.html'
 })
 export class JobDetailComponent {
+
   private route = inject(ActivatedRoute);
   private jobService = inject(JobService);
   private jobApplicationService = inject(JobApplicationService);
   private savedJobService = inject(SavedJobService);
-  authService = inject(AuthService);
 
+  authService = inject(AuthService);
   jobId = Number(this.route.snapshot.paramMap.get('id'));
 
   job = signal<JobPost | null>(null);
@@ -55,6 +56,7 @@ export class JobDetailComponent {
     }
   }
 
+  //#region Apply Jobs
   apply() {
     this.isApplying.set(true);
     this.applyMessage.set(null);
@@ -67,11 +69,15 @@ export class JobDetailComponent {
       },
       error: (err) => {
         this.isApplying.set(false);
-        this.applyMessage.set(extractErrorMessage(err, 'สมัครงานไม่สำเร็จ กรุณาลองใหม่'));
+        this.applyMessage.set(extractErrorMessage(err, 
+          'สมัครงานไม่สำเร็จ กรุณาลองใหม่'
+        ));
       }
     });
   }
+  //#endregion
 
+  //#region Save
   toggleSave() {
     this.isTogglingSave.set(true);
     this.saveMessage.set(null);
@@ -87,9 +93,12 @@ export class JobDetailComponent {
         this.isTogglingSave.set(false);
       },
       error: (err) => {
-        this.saveMessage.set(extractErrorMessage(err, 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่'));
+        this.saveMessage.set(extractErrorMessage(err, 
+          'ดำเนินการไม่สำเร็จ กรุณาลองใหม่'
+        ));
         this.isTogglingSave.set(false);
       }
     });
   }
+  //#endregion
 }

@@ -13,8 +13,9 @@ import { extractErrorMessage } from '../../../core/utils/http-error.util';
   templateUrl: './saved-jobs.component.html'
 })
 export class SavedJobsComponent extends ListPageBase {
-  private savedJobService = inject(SavedJobService);
 
+  private savedJobService = inject(SavedJobService);
+  
   savedJobs = signal<SavedJob[]>([]);
   removingId = signal<number | null>(null);
 
@@ -23,6 +24,8 @@ export class SavedJobsComponent extends ListPageBase {
     this.loadSavedJobs();
   }
 
+
+  //#region LoadSavedJobs
   private loadSavedJobs() {
     this.isLoading.set(true);
     this.savedJobService.getSavedJobs().subscribe({
@@ -30,10 +33,15 @@ export class SavedJobsComponent extends ListPageBase {
         this.savedJobs.set(jobs);
         this.isLoading.set(false);
       },
-      error: (err) => this.setError(err, 'โหลดรายการงานที่บันทึกไว้ไม่สำเร็จ กรุณาลองใหม่')
+      error: (err) => this.setError(err, 
+        'โหลดรายการงานที่บันทึกไว้ไม่สำเร็จ กรุณาลองใหม่'
+      )
     });
   }
+  //#endregion
 
+
+  //#region UnSave
   unsave(jobId: number) {
     this.removingId.set(jobId);
     this.savedJobService.unsaveJob(jobId).subscribe({
@@ -43,8 +51,11 @@ export class SavedJobsComponent extends ListPageBase {
       },
       error: (err) => {
         this.removingId.set(null);
-        alert(extractErrorMessage(err, 'ลบรายการไม่สำเร็จ กรุณาลองใหม่'));
+        alert(extractErrorMessage(err, 
+          'ลบรายการไม่สำเร็จ กรุณาลองใหม่'
+        ));
       }
     });
   }
+  //#endregion
 }

@@ -11,6 +11,7 @@ import { FormPageBase } from '../../../shared/base/form-page-base';
   templateUrl: './employer-company-profile.component.html'
 })
 export class EmployerCompanyProfileComponent extends FormPageBase {
+
   private employerProfileService = inject(EmployerProfileService);
 
   hasProfile = signal(false);
@@ -26,7 +27,6 @@ export class EmployerCompanyProfileComponent extends FormPageBase {
   constructor() {
     super();
     this.isLoading.set(true);
-
     this.employerProfileService.getMyProfile().subscribe({
       next: (profile) => {
         this.hasProfile.set(true);
@@ -39,11 +39,13 @@ export class EmployerCompanyProfileComponent extends FormPageBase {
         };
         this.isLoading.set(false);
       },
-      // 404 = ยังไม่เคยสร้างข้อมูลบริษัท ไม่ใช่ error จริง แสดงฟอร์มเปล่าให้กรอกใหม่
+       //ไม่ใช่ error จริง แสดงฟอร์มเปล่าให้กรอกใหม่
       error: () => this.isLoading.set(false)
     });
   }
 
+
+  //#region  Submit
   submit() {
     if (!this.form.companyName) return;
 
@@ -67,4 +69,5 @@ export class EmployerCompanyProfileComponent extends FormPageBase {
       }
     });
   }
+  //#endregion
 }

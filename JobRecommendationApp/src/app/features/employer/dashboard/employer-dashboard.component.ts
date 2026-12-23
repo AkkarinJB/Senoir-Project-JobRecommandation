@@ -18,6 +18,7 @@ export class EmployerDashboardComponent {
   isVerified = signal(false);
   isLoadingProfile = signal(true);
 
+  //Loding
   constructor() {
     this.jobService.getMyJobs().subscribe({
       next: (jobs) => {

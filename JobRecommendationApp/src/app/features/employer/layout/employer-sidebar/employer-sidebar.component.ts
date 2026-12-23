@@ -9,10 +9,12 @@ import { AuthService } from '../../../../core/auth/auth.service';
   templateUrl: './employer-sidebar.component.html'
 })
 export class EmployerSidebarComponent {
+  
   private authService = inject(AuthService);
   private router = inject(Router);
 
   logout() {
-    this.authService.logout().subscribe(() => this.router.navigate(['/login']));
+    this.authService.logout()
+    .subscribe(() => this.router.navigate(['/login']));
   }
 }

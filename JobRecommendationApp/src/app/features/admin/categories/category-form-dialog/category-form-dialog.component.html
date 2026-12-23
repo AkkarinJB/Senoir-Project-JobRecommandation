@@ -1,4 +1,6 @@
-<h2 mat-dialog-title>{{ data.category ? 'แก้ไขหมวดหมู่' : 'เพิ่มหมวดหมู่งาน' }}</h2>
+<h2 mat-dialog-title>
+  {{ data.category ? 'แก้ไขหมวดหมู่' : 'เพิ่มหมวดหมู่งาน' }}
+</h2>
 <form (ngSubmit)="save()">
   <mat-dialog-content>
      <p>เพิ่มหมวดหมู่งานใหม่ : <span class="text-red-600">*</span></p>
@@ -6,8 +8,16 @@
       <input matInput name="name" [(ngModel)]="name" required cdkFocusInitial />
     </mat-form-field>
   </mat-dialog-content>
+
   <mat-dialog-actions align="end">
-    <button mat-button type="button" (click)="dialogRef.close()">ยกเลิก</button>
-    <button mat-flat-button color="primary" type="submit" [disabled]="!name.trim()">บันทึก</button>
+    <button mat-button type="button" 
+            (click)="dialogRef.close()">
+            ยกเลิก
+    </button>
+    <button mat-flat-button color="primary" 
+            type="submit" 
+            [disabled]="!name.trim()">
+            บันทึก
+    </button>
   </mat-dialog-actions>
 </form>

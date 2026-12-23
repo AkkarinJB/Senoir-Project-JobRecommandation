@@ -24,7 +24,9 @@ export class AdminEmployersComponent extends ListPageBase {
         this.employers.set(employers);
         this.isLoading.set(false);
       },
-      error: (err) => this.setError(err, 'โหลดรายชื่อผู้ประกอบการไม่สำเร็จ กรุณาลองใหม่')
+      error: (err) => this.setError(err, 
+        'โหลดรายชื่อผู้ประกอบการไม่สำเร็จ กรุณาลองใหม่'
+      )
     });
   }
 

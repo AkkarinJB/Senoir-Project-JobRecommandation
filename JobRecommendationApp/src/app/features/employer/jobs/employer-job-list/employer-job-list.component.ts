@@ -19,18 +19,24 @@ export class EmployerJobListComponent extends ListPageBase {
   constructor() {
     super();
     this.load();
+    
   }
-
+//#region Load
   private load() {
     this.jobService.getMyJobs().subscribe({
       next: (jobs) => {
         this.jobs.set(jobs);
         this.isLoading.set(false);
       },
-      error: (err) => this.setError(err, 'โหลดประกาศงานไม่สำเร็จ กรุณาลองใหม่')
+      error: (err) => this.setError(err, 
+        'โหลดประกาศงานไม่สำเร็จ กรุณาลองใหม่'
+      )
     });
   }
+  //#endregion
 
+
+  //#region DeleteJob
   deleteJob(id: number) {
     if (!confirm('ยืนยันการลบประกาศงานนี้? ใบสมัครที่ผูกกับประกาศนี้จะถูกลบไปด้วย')) return;
 
@@ -39,4 +45,5 @@ export class EmployerJobListComponent extends ListPageBase {
       error: () => alert('ลบประกาศงานไม่สำเร็จ กรุณาลองใหม่')
     });
   }
+  //#endregion
 }
